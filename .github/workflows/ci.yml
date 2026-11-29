@@ -3,7 +3,7 @@ name: CI
 # Does not run on `edited`: a title change must not start a newer CI run.
 # GitHub evaluates required checks against the newest run of each workflow,
 # and the `plan` job cannot run on `edited`, so a title edit used to leave the
-# required `plan / jaws plan` check "Expected" forever.
+# required `plan / plan / jwall plan` check "Expected" forever.
 # The PR title is linted by pr-title.yml, which does run on `edited`.
 on:
   pull_request:
@@ -52,16 +52,13 @@ jobs:
 
   plan:
     name: plan
-    # The jaws CLI validates jaws.yaml and plans the
+    # The hub validates jaws.yaml and plans the
     # infrastructure as the plan role; the plan is a sticky PR comment.
     # Fork PRs get no OIDC token, so only branches of this repository plan.
     if: github.event.pull_request.head.repo.full_name == github.repository
-    uses: Jaws-Platform/jaws/.github/workflows/site-plan.yml@v0.81.0
-    with:
-      plan-role-arn: ${{ vars.AWS_PLAN_ROLE_ARN }}
-      app-client-id: ${{ vars.JAWS_APP_CLIENT_ID }} # comments come from the jaws-platform-comments app
+    uses: JWall-Engineering/platform/.github/workflows/site-plan.yml@live
     secrets:
-      app-private-key: ${{ secrets.JAWS_APP_PRIVATE_KEY }}
+      app-private-key: ${{ secrets.COMMENTS_APP_PRIVATE_KEY }}
     permissions:
       contents: read
       id-token: write # the plan role, through OIDC
