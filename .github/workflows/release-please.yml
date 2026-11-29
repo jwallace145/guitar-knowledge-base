@@ -3,7 +3,7 @@ name: Release
 # Merges to main accumulate in a Release Please PR; merging it creates a tag
 # and deploys it. `workflow_dispatch` re-deploys a tag (defaults to the latest
 # release). The build is this repo's; applying the infrastructure, publishing
-# prod/ and invalidating CloudFront are the Jaws reusable
+# prod/ and invalidating CloudFront are JWall Engineering's reusable
 # workflow, which runs as the apply role in the prod environment.
 
 on:
@@ -26,9 +26,9 @@ jobs:
   release-please:
     name: release-please
     if: github.event_name == 'push'
-    uses: Jaws-Platform/jaws/.github/workflows/site-release-please.yml@v0.81.0
+    uses: JWall-Engineering/platform/.github/workflows/site-release-please.yml@live
     # By name: `secrets: inherit` reaches only a workflow in the same account
-    # or organization, and jaws lives in Jaws-Platform.
+    # or organization, and the hub lives in JWall-Engineering.
     secrets:
       RELEASE_BOT_CLIENT_ID: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
@@ -104,11 +104,10 @@ jobs:
     name: deploy
     needs: [tag, build]
     if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' }}
-    uses: Jaws-Platform/jaws/.github/workflows/site-deploy.yml@v0.81.0
+    uses: JWall-Engineering/platform/.github/workflows/site-deploy.yml@live
     with:
       artifact: site
       tag: ${{ needs.tag.outputs.tag }}
-      apply-role-arn: ${{ vars.AWS_APPLY_ROLE_ARN }}
       site-url: https://guitar.jwall.engineering/
     permissions:
       contents: read
