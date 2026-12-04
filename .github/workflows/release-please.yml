@@ -15,6 +15,10 @@ on:
         description: Release tag to deploy (defaults to the latest GitHub Release)
         required: false
         type: string
+      v2_rehearsal:
+        description: Rehearse Core read-only on the current v0.5.2 release
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -92,18 +96,42 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
+          version: ${{ needs.tag.outputs.tag == 'v0.5.2' && '0.13.9' || '' }}
+          python-version: ${{ needs.tag.outputs.tag == 'v0.5.2' && '3.14.4' || '' }}
       - run: uv sync --frozen
-      - run: uv run zensical build --strict --clean
+      - if: needs.tag.outputs.tag == 'v0.5.2'
+        run: uv run --frozen zensical build --strict --clean
+      - if: needs.tag.outputs.tag != 'v0.5.2'
+        run: uv run zensical build --strict --clean
       - uses: actions/upload-artifact@v7
         with:
           name: site
           path: site
           retention-days: 1
 
+  project:
+    name: Project declaration
+    needs: tag
+    if: ${{ !cancelled() && needs.tag.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.v2_rehearsal }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/upload-artifact@v7
+        with:
+          name: project
+          path: project.hcl
+          if-no-files-found: error
+          retention-days: 1
+
   deploy:
     name: deploy
     needs: [tag, build]
-    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && !inputs.v2_rehearsal }}
     uses: JWall-Engineering/platform/.github/workflows/site-deploy.yml@live
     with:
       artifact: site
@@ -112,3 +140,15 @@ jobs:
     permissions:
       contents: read
       id-token: write # the apply role, through OIDC
+
+  deploy-core:
+    name: Core publisher
+    needs: [tag, build, project]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.project.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.v2_rehearsal }}
+    uses: JWall-Engineering/platform/.github/workflows/guitar-knowledge-base-publish.yml@dfa2c84266a1f16d16a7699f2cecddbc591ba3c2
+    with:
+      check-only: true
+      tag: ${{ needs.tag.outputs.tag }}
+    permissions:
+      contents: read
+      id-token: write
