@@ -2,9 +2,7 @@ name: Release
 
 # Merges to main accumulate in a Release Please PR; merging it creates a tag
 # and deploys it. `workflow_dispatch` re-deploys a tag (defaults to the latest
-# release). The build is this repo's; applying the infrastructure, publishing
-# prod/ and invalidating CloudFront are JWall Engineering's reusable
-# workflow, which runs as the apply role in the prod environment.
+# release). The platform's pinned Core workflow publishes the tagged build.
 
 on:
   push:
@@ -15,10 +13,6 @@ on:
         description: Release tag to deploy (defaults to the latest GitHub Release)
         required: false
         type: string
-      v2_rehearsal:
-        description: Rehearse Core read-only on the current v0.5.2 release
-        type: boolean
-        default: false
 
 permissions: {}
 
@@ -112,7 +106,7 @@ jobs:
   project:
     name: Project declaration
     needs: tag
-    if: ${{ !cancelled() && needs.tag.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.v2_rehearsal }}
+    if: ${{ !cancelled() && needs.tag.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -128,26 +122,12 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  deploy:
-    name: deploy
-    needs: [tag, build]
-    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && !inputs.v2_rehearsal }}
-    uses: JWall-Engineering/platform/.github/workflows/site-deploy.yml@live
-    with:
-      artifact: site
-      tag: ${{ needs.tag.outputs.tag }}
-      site-url: https://guitar.jwall.engineering/
-    permissions:
-      contents: read
-      id-token: write # the apply role, through OIDC
-
   deploy-core:
     name: Core publisher
     needs: [tag, build, project]
-    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.project.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.v2_rehearsal }}
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.project.result == 'success' }}
     uses: JWall-Engineering/platform/.github/workflows/guitar-knowledge-base-publish.yml@3d29629e4051f241b4de0b19037d825a9a6fbeee
     with:
-      check-only: true
       tag: ${{ needs.tag.outputs.tag }}
     permissions:
       contents: read
