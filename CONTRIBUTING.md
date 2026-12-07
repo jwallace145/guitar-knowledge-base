@@ -146,11 +146,8 @@ commit message. Match the type to the template you picked.
 
 ## Pull request previews
 
-Every pull request from a branch in this repository is built and published to
-`https://pr-<n>.preview.guitar.jwall.engineering/`. The URL is posted as a comment that
-is updated on every push; the preview is deleted when the PR closes. Fork PRs get no
-preview (no OIDC token). The preview is the production build byte for byte, so canonical
-links and the sitemap point at the production host.
+Pull requests run the strict site build. Run `uv run zensical serve` to preview
+changes locally.
 
 ## Infrastructure
 
@@ -162,10 +159,9 @@ preview settings) and managed by the `jaws` CLI from
 which renders the shared Terraform stack, keeps the state in the shared bucket, syncs
 content and invalidates CloudFront.
 
-The three workflows call that repository's reusable workflows, pinned to an exact tag
-(`@v0.8.0`) that Dependabot bumps: `site-plan.yml` validates the file and posts a plan
-comment on every PR, `site-preview.yml` publishes and removes previews, and
-`site-release-please.yml` plus `site-deploy.yml` release and deploy. Nobody applies or
+The CI workflow calls `site-plan.yml` to validate the infrastructure declaration
+on pull requests. `site-release-please.yml` opens release PRs. The protected Core
+publisher publishes tagged production builds. Nobody applies or
 publishes locally; the CLI refuses credentials other than the CI roles. Infrastructure
 behaviour is changed upstream, not here.
 

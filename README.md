@@ -20,7 +20,7 @@ Add `--strict` to `zensical build` to fail on warnings, which is what CI does.
 
 ## Deploying
 
-Every pull request gets a live preview at `https://pr-<n>.preview.guitar.jwall.engineering/`.
+Pull requests run the strict site build. Use the local development server to preview changes.
 Merging a Release Please release PR tags a version, applies the site's
 infrastructure and publishes that tag to production. The infrastructure is
 described by [`jaws.yaml`](jaws.yaml) and

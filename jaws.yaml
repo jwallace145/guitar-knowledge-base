@@ -13,4 +13,4 @@ site:
   output_dir: site
 
 preview:
-  enabled: true
+  enabled: false
