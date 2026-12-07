@@ -151,19 +151,13 @@ changes locally.
 
 ## Infrastructure
 
-The site is served from S3 + CloudFront. This repository holds no Terraform: the
-infrastructure is described by [`jaws.yaml`](jaws.yaml)
-(project, repository, domain, the six required tags, the build output directory and
-preview settings) and managed by the `jaws` CLI from
-[jaws](https://github.com/Jaws-Platform/jaws),
-which renders the shared Terraform stack, keeps the state in the shared bucket, syncs
-content and invalidates CloudFront.
+The managed site uses a private S3 origin and CloudFront. The declaration in
+[`project.hcl`](project.hcl) requests the website and names the publishing deployment.
+The platform owns the production hostname, TLS certificate, publishing role, and origin.
 
-The CI workflow calls `site-plan.yml` to validate the infrastructure declaration
-on pull requests. `site-release-please.yml` opens release PRs. The protected Core
-publisher publishes tagged production builds. Nobody applies or
-publishes locally; the CLI refuses credentials other than the CI roles. Infrastructure
-behaviour is changed upstream, not here.
+Pull request CI validates the declaration with the released Core CLI. The protected
+release workflow publishes the tagged build using the approved destination and
+ownership record.
 
 ## Releases and deploys
 
