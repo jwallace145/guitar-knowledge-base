@@ -13,6 +13,11 @@ on:
         description: Release tag to deploy (defaults to the latest GitHub Release)
         required: false
         type: string
+      check-only:
+        description: Verify the unchanged v0.5.2 baseline through managed hosting.
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -126,9 +131,11 @@ jobs:
     name: Core publisher
     needs: [tag, build, project]
     if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.project.result == 'success' }}
-    uses: JWall-Engineering/platform/.github/workflows/guitar-knowledge-base-publish.yml@7fd00f0d951f2b391f18a185f0a0a812b7440351
+    uses: JWall-Engineering/platform/.github/workflows/guitar-knowledge-base-publish.yml@52e23314cfba829383030cfc09e905146c18bc67
     with:
       tag: ${{ needs.tag.outputs.tag }}
+      managed: true
+      check-only: ${{ inputs.check-only || false }}
     permissions:
       contents: read
       id-token: write

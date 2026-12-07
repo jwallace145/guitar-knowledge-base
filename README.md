@@ -21,11 +21,8 @@ Add `--strict` to `zensical build` to fail on warnings, which is what CI does.
 ## Deploying
 
 Pull requests run the strict site build. Use the local development server to preview changes.
-Merging a Release Please release PR tags a version, applies the site's
-infrastructure and publishes that tag to production. The infrastructure is
-described by [`jaws.yaml`](jaws.yaml) and
-managed by the `jaws` CLI from
-[jaws](https://github.com/Jaws-Platform/jaws).
+Merging a Release Please release PR tags a version and publishes that build to production.
+The managed website and publisher are requested in [`project.hcl`](project.hcl).
 See [CONTRIBUTING.md](CONTRIBUTING.md#releases-and-deploys).
 
 ## Contributing
