@@ -2,8 +2,7 @@
 
 This repository is a Zensical static site: Markdown in `docs/`, config in
 `zensical.toml`, Python tooling via `uv`, served from S3 + CloudFront. The
-infrastructure is one file, `jaws.yaml`, managed by the
-`jaws` CLI from `Jaws-Platform/jaws`. Read
+infrastructure request and publisher are declared in `project.hcl` for JAWS Core. Read
 [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow. The rules below are the ones you MUST follow.
 
 ## Never push to `main`
@@ -66,22 +65,14 @@ gh pr create --template ci.md        # workflows and automation
 
 ## Infrastructure rules
 
-- **There is no Terraform in this repository.** `jaws.yaml` is the
-  whole description: project, repository, domain, the six required tags, the build
-  output directory and preview settings. Change it there; the CLI validates it and
-  fails fast on anything missing. Infrastructure behaviour lives upstream in
-  `Jaws-Platform/jaws` (the CLI and reusable workflows) and
-  `jwallace145/terraform-aws-jwall-engineering` (the modules); fix it there.
-- **Never apply or publish from a machine.** Applies and publishes happen only in the
-  reusable `deploy` workflow when a release PR is merged, as the apply role in the
-  `prod` environment.
-- **The reusable workflow refs are exact tags** (`@v0.8.0`) in the three workflow files.
-  Dependabot bumps them; bump all three together. The workflow at a tag runs the CLI
-  image of the same tag.
-- **The plan and preview jobs declare no GitHub environment** and the deploy job runs in
-  `prod`; the OIDC role trust depends on it.
-- **Owner-only steps** (AWS credentials, GitHub environments, repository variables, DNS
-  changes in other repos) are listed in the PR description, never attempted.
+- **There is no Terraform in this repository.** `project.hcl` requests the managed
+  public static site and names its publishing deployment. The owner platform protects
+  the live bucket, distribution, hostname, certificate and publishing history.
+- **Do not apply or publish locally.** The protected `prod` publishing workflow uses
+  an exact Hub commit. For the existing `v0.5.2` build, its `check-only` dispatch
+  verifies the live managed binding without changing content.
+- The pull-request Core contract check uses the non-production owner fixture.
+- List owner-only credential, environment and DNS steps in the pull request.
 
 ## Local commands
 

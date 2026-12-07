@@ -66,8 +66,7 @@ Nobody pushes to `main`, ever. The branch ruleset blocks it.
    (for example `docs/intervals-page`, `fix/broken-nav-link`).
 2. Commit following the rules below.
 3. Open a pull request using one of the typed templates (see below).
-4. CI must pass: commitlint, PR title lint, a strict Zensical build, and the Terraform
-   checks.
+4. CI requires commitlint, PR title lint, the strict Zensical build, and the Core contract check.
 5. Merge with **squash** or **rebase**. Merge commits are disabled.
    - Squash uses the PR title as the commit message, so the title must itself be a
      valid conventional commit.
