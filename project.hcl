@@ -1,4 +1,4 @@
-contract_version = "0.13.0"
+contract_version = "0.16.0"
 project          = "guitar-knowledge-base"
 
 deployment "publish" {
