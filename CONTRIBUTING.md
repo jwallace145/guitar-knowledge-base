@@ -151,7 +151,7 @@ changes locally.
 ## Infrastructure
 
 The managed site uses a private S3 origin and CloudFront. The declaration in
-[`project.hcl`](project.hcl) requests the website and names the publishing deployment.
+[`.jaws/project.hcl`](.jaws/project.hcl) requests the website and names the publishing deployment.
 The platform owns the production hostname, TLS certificate, publishing role, and origin.
 
 Pull request CI validates the declaration with the released Core CLI. The protected
@@ -172,8 +172,6 @@ Releases are automated with [Release Please](https://github.com/googleapis/relea
 - Merging the release PR creates the git tag and GitHub release.
 - `CHANGELOG.md` is owned by Release Please. Do not edit it by hand.
 
-Merging the release PR is also the deploy. The same workflow builds the site at the
-tag and hands it to the reusable `deploy` workflow, which applies the infrastructure,
-syncs the build to the `prod/` prefix of the site bucket and invalidates CloudFront, so
-<https://guitar.jwall.engineering/> always serves a tagged release. The Release workflow
+Merging the release PR builds the tag and hands the site and caller
+declaration to the [protected publisher](.jaws/README.md). The Release workflow
 can also be run manually to redeploy the latest (or a chosen) tag.

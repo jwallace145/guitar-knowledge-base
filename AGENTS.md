@@ -2,7 +2,7 @@
 
 This repository is a Zensical static site: Markdown in `docs/`, config in
 `zensical.toml`, Python tooling via `uv`, served from S3 + CloudFront. The
-infrastructure request and publisher are declared in `project.hcl` for JAWS Core. Read
+infrastructure request and publisher are declared in `.jaws/project.hcl` for JAWS Core. Read
 [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow. The rules below are the ones you MUST follow.
 
 ## Never push to `main`
@@ -65,7 +65,7 @@ gh pr create --template ci.md        # workflows and automation
 
 ## Infrastructure rules
 
-- **There is no Terraform in this repository.** `project.hcl` requests the managed
+- **There is no Terraform in this repository.** `.jaws/project.hcl` requests the managed
   public static site and names its publishing deployment. The owner platform protects
   the live bucket, distribution, hostname, certificate and publishing history.
 - **Do not apply or publish locally.** The protected `prod` publishing workflow uses
