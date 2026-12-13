@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/jwallace145/guitar-knowledge-base/compare/v0.5.2...v0.5.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* **hosting:** keep publisher configuration out of the site build ([0c0f33f](https://github.com/jwallace145/guitar-knowledge-base/commit/0c0f33f229569254c5a49d47b333710f9d0d4d3d))
+
 ## [0.5.2](https://github.com/jwallace145/guitar-knowledge-base/compare/v0.5.1...v0.5.2) (2026-11-21)
 
 
