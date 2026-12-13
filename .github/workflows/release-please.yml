@@ -102,6 +102,10 @@ jobs:
         run: uv run --frozen zensical build --strict --clean
       - if: needs.tag.outputs.tag != 'v0.5.2'
         run: uv run zensical build --strict --clean
+      - name: Reject publisher configuration and links in the site
+        run: |
+          unsafe=$(find site \( -iname .jaws -o -iname project.hcl -o -iname jaws.hcl -o -type l \) -print -quit)
+          test -z "$unsafe"
       - uses: actions/upload-artifact@v7
         with:
           name: site
@@ -120,10 +124,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Stage the project declaration from the workflow revision
+        run: bash .jaws/stage-project.sh "$RUNNER_TEMP/declaration"
       - uses: actions/upload-artifact@v7
         with:
           name: project
-          path: project.hcl
+          path: ${{ runner.temp }}/declaration/project.hcl
           if-no-files-found: error
           retention-days: 1
 

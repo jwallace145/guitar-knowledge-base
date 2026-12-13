@@ -45,6 +45,10 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest
       - run: uv run zensical build --strict --clean
+      - name: Reject publisher configuration and links in the site
+        run: |
+          unsafe=$(find site \( -iname .jaws -o -iname project.hcl -o -iname jaws.hcl -o -type l \) -print -quit)
+          test -z "$unsafe"
 
   contract:
     name: core contract
@@ -55,6 +59,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - run: bash .jaws/test-project.sh
       - name: Validate managed hosting and publishing declarations
         shell: bash
         run: |
@@ -65,4 +70,4 @@ jobs:
           printf '%s  %s\n' 45634e9c3c9512ce750f12b6bd1e32cfcafa9b67957e541302799b1466609d57 "$RUNNER_TEMP/$archive" |
             sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" jaws
-          "$RUNNER_TEMP/jaws" core validate --platform .github/guitar-site-contract.hcl --project project.hcl
+          "$RUNNER_TEMP/jaws" core validate --platform .jaws/fixtures/guitar-site-contract.hcl --project .jaws/project.hcl

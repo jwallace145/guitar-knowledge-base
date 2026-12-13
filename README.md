@@ -22,7 +22,7 @@ Add `--strict` to `zensical build` to fail on warnings, which is what CI does.
 
 Pull requests run the strict site build. Use the local development server to preview changes.
 Merging a Release Please release PR tags a version and publishes that build to production.
-The managed website and publisher are requested in [`project.hcl`](project.hcl).
+The managed website and publisher are requested in [`.jaws/project.hcl`](.jaws/project.hcl) · [Publishing guide](.jaws/README.md).
 See [CONTRIBUTING.md](CONTRIBUTING.md#releases-and-deploys).
 
 ## Contributing
