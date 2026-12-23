@@ -137,7 +137,7 @@ jobs:
     name: Core publisher
     needs: [tag, build, project]
     if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' && needs.project.result == 'success' }}
-    uses: JWall-Engineering/platform/.github/workflows/guitar-knowledge-base-publish.yml@3e5841cef1bc6802f54d0e3bb6eb1e2b260289ef
+    uses: JWall-Engineering/platform/.github/workflows/guitar-knowledge-base-publish.yml@19476732803aab164a0b664708a0292b8d33e037
     with:
       tag: ${{ needs.tag.outputs.tag }}
       managed: true
